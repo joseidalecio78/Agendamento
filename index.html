@@ -1,0 +1,772 @@
+x<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Colônia · Carteira de Pescador(a) | Visualizar + Reenviar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #eef5e8;
+            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
+            padding: 24px 16px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 12px 28px rgba(0, 32, 0, 0.08);
+            padding: 1.8rem;
+            margin-bottom: 1.8rem;
+            border: 1px solid #d9e6cf;
+        }
+
+        h2 {
+            color: #1f5e3a;
+            font-size: 1.7rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1.2rem;
+            font-weight: 700;
+            border-left: 5px solid #2b7a4b;
+            padding-left: 18px;
+        }
+
+        .logo-colonia-area {
+            background: #fefce8;
+            border-radius: 28px;
+            padding: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 1px dashed #b9d8b3;
+        }
+
+        .logo-label {
+            font-weight: 600;
+            color: #2d6a4f;
+            font-size: 0.8rem;
+            background: #e9f5e6;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 50px;
+        }
+
+        #logoPreview {
+            max-width: 130px;
+            max-height: 100px;
+            object-fit: contain;
+            margin-top: 8px;
+            border-radius: 16px;
+            background: white;
+            padding: 5px;
+            border: 1px solid #cfe3c4;
+        }
+
+        .field-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            font-weight: 600;
+            color: #2c5e3c;
+            font-size: 0.85rem;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        input, .file-input {
+            width: 100%;
+            padding: 12px 14px;
+            font-size: 1rem;
+            border: 1.5px solid #d0e2c4;
+            border-radius: 24px;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            border-color: #2b7a4b;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(43, 122, 75, 0.2);
+        }
+
+        button {
+            background: #2b7a4b;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 12px 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #1f5e3a;
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: #3f8b63;
+        }
+        .btn-outline {
+            background: transparent;
+            color: #2b7a4b;
+            border: 1.5px solid #2b7a4b;
+        }
+        .btn-outline:hover {
+            background: #eef5e8;
+        }
+        .btn-danger {
+            background: #bc4e2c;
+        }
+
+        .flex-buttons {
+            display: flex;
+            gap: 14px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .flex-buttons button {
+            flex: 1;
+        }
+
+        .small-note {
+            font-size: 0.7rem;
+            color: #5f7c5a;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        .backup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .badge-count {
+            background: #e2f0dc;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .backup-list {
+            max-height: 380px;
+            overflow-y: auto;
+            background: #fafdf7;
+            border-radius: 24px;
+            padding: 6px;
+        }
+        .backup-item {
+            background: white;
+            border-radius: 20px;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #e2efda;
+        }
+        .item-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .item-actions button {
+            width: auto;
+            padding: 6px 12px;
+            font-size: 0.7rem;
+            background: #f1f9ec;
+            color: #2b5a3a;
+        }
+        .item-actions button.delete-item {
+            background: #ffe6df;
+            color: #bc4e2c;
+        }
+        .item-actions button.view-item {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+        .item-actions button.resend-item {
+            background: #e6f7e6;
+            color: #2b7a4b;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .comprovante-print, .comprovante-print * {
+                visibility: visible;
+            }
+            .comprovante-print {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                padding: 20px;
+                margin: 0;
+                background: white;
+                font-family: 'Segoe UI', Roboto, sans-serif;
+            }
+            .no-print {
+                display: none;
+            }
+            button, .card:not(.comprovante-print) {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- CARD PRINCIPAL - AGENDAMENTO -->
+    <div class="card">
+        <h2>🎣 CARTEIRA DE PESCADOR(A)</h2>
+        
+        <div class="logo-colonia-area">
+            <div class="logo-label">🖼️ LOGOMARCA DA COLÔNIA (envie sua imagem)</div>
+            <input type="file" id="logoUpload" accept="image/*" style="margin-top: 6px; border-radius: 60px;">
+            <div style="display: flex; justify-content: center;">
+                <img id="logoPreview" src="#" alt="Logo da Colônia" style="display: none;">
+            </div>
+            <div class="small-note">A imagem aparecerá no comprovante impresso e na visualização.</div>
+        </div>
+
+        <div class="field-group">
+            <label>👤 Nome completo *</label>
+            <input type="text" id="nome" placeholder="Ex: Maria do Carmo Souza">
+        </div>
+        <div class="field-group">
+            <label>🆔 CPF</label>
+            <input type="text" id="cpf" placeholder="000.000.000-00">
+        </div>
+        <div class="field-group">
+            <label>📱 Celular (WhatsApp) *</label>
+            <input type="tel" id="celular" placeholder="(11) 91234-5678">
+            <div class="small-note">O comprovante será enviado em forma de mensagem de texto para este número.</div>
+        </div>
+        <div class="field-group">
+            <label>🏝️ Cidade / Domicílio</label>
+            <input type="text" id="cidade" placeholder="Ex: Paraty - RJ">
+        </div>
+        <div class="field-group">
+            <label>📅 Data do Atendimento *</label>
+            <input type="date" id="dataAtendimento">
+        </div>
+
+        <div class="flex-buttons">
+            <button id="btnSalvarBackup" class="btn-secondary">💾 Salvar Backup</button>
+            <button id="btnEnviarWhats" style="background:#1f6e46;">📲 WhatsApp (texto)</button>
+            <button id="btnImprimir" class="btn-outline">🖨️ Imprimir Comprovante</button>
+        </div>
+        <div class="small-note">* Ao enviar via WhatsApp, o agendamento é salvo automaticamente no backup.</div>
+    </div>
+
+    <!-- SEÇÃO DE BACKUP E GERENCIAMENTO -->
+    <div class="card">
+        <div class="backup-header">
+            <h3>🐟 Histórico de Agendamentos</h3>
+            <span class="badge-count" id="backupCounter">0</span>
+        </div>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;">
+            <button id="exportarBackupBtn" class="btn-outline" style="width: auto; flex:1;">📎 Exportar JSON</button>
+            <button id="importarBackupBtn" class="btn-outline" style="width: auto; flex:1;">📂 Importar</button>
+            <button id="limparBackupBtn" class="btn-danger" style="width: auto; flex:1;">🗑️ Limpar tudo</button>
+        </div>
+        <div id="backupListContainer" class="backup-list">
+            <div class="small-note" style="text-align:center; padding:20px;">Nenhum agendamento salvo.</div>
+        </div>
+        <div class="small-note">🔁 Botões: <strong>Carregar</strong> (editar formulário) | <strong>Visualizar</strong> (nova aba) | <strong>Reenviar</strong> (WhatsApp) | <strong>Excluir</strong></div>
+    </div>
+</div>
+
+<script>
+    // ========== CONFIGURAÇÕES ==========
+    const STORAGE_KEY = 'backup_carteira_pescador_com_view';
+
+    // Utilitários
+    function formatarDataBR(dataISO) {
+        if (!dataISO) return 'Não informada';
+        const [ano, mes, dia] = dataISO.split('-');
+        return `${dia}/${mes}/${ano}`;
+    }
+
+    function obterDadosFormulario() {
+        return {
+            nome: document.getElementById('nome').value.trim() || 'N/A',
+            cpf: document.getElementById('cpf').value.trim() || 'Não informado',
+            celular: document.getElementById('celular').value.trim(),
+            cidade: document.getElementById('cidade').value.trim() || 'Não informada',
+            dataAtendimento: document.getElementById('dataAtendimento').value
+        };
+    }
+
+    function validarBasico(paraWhats = false) {
+        const nome = document.getElementById('nome').value.trim();
+        const data = document.getElementById('dataAtendimento').value;
+        const celular = document.getElementById('celular').value.trim();
+        if (!nome) { alert("⚠️ Nome completo é obrigatório."); return false; }
+        if (paraWhats && !data) { alert("📅 Data do Atendimento é obrigatória para enviar o comprovante."); return false; }
+        if (paraWhats && !celular) { alert("📱 Preencha o número de WhatsApp para envio."); return false; }
+        return true;
+    }
+
+    // Backup functions
+    function carregarBackup() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        return stored ? JSON.parse(stored) : [];
+    }
+    function salvarBackupEAtualizar(arr) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+        renderizarLista();
+        atualizarContador();
+    }
+    function adicionarRegistro(dados) {
+        const backup = carregarBackup();
+        const novo = { id: Date.now(), ...dados, criadoEm: new Date().toISOString() };
+        backup.push(novo);
+        salvarBackupEAtualizar(backup);
+        return novo;
+    }
+    function excluirRegistro(id) {
+        let backup = carregarBackup();
+        const novo = backup.filter(i => i.id !== id);
+        if (novo.length !== backup.length) salvarBackupEAtualizar(novo);
+    }
+    function limparTudo() {
+        if (confirm("⚠️ APAGAR todos os agendamentos permanentemente?")) {
+            salvarBackupEAtualizar([]);
+            alert("Backup limpo.");
+        }
+    }
+    function exportarJSON() {
+        const data = carregarBackup();
+        if (!data.length) { alert("Nenhum dado para exportar."); return; }
+        const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `backup_carteira_${Date.now()}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        alert("Exportação concluída.");
+    }
+    function importarJSON() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'application/json';
+        input.onchange = e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const dados = JSON.parse(ev.target.result);
+                    if (Array.isArray(dados)) {
+                        if (confirm(`Substituir backup atual (${carregarBackup().length}) por ${dados.length} registros?`))
+                            salvarBackupEAtualizar(dados);
+                    } else alert("Arquivo inválido.");
+                } catch { alert("Erro ao ler o arquivo."); }
+            };
+            reader.readAsText(file);
+        };
+        input.click();
+    }
+
+    // Renderização da lista com botões: Carregar, Visualizar, Reenviar, Excluir
+    function renderizarLista() {
+        const container = document.getElementById('backupListContainer');
+        const lista = carregarBackup();
+        if (!lista.length) {
+            container.innerHTML = `<div class="small-note" style="text-align:center;">📭 Nenhum agendamento salvo.</div>`;
+            return;
+        }
+        let html = '';
+        lista.forEach(item => {
+            html += `
+                <div class="backup-item" data-id="${item.id}">
+                    <p><strong>${escapeHtml(item.nome)}</strong> | 📅 ${item.dataAtendimento ? formatarDataBR(item.dataAtendimento) : '—'}</p>
+                    <p>📞 ${escapeHtml(item.celular || '—')} | 🏝️ ${escapeHtml(item.cidade)}</p>
+                    <div class="item-actions">
+                        <button class="load-item" data-id="${item.id}" data-nome="${escapeHtml(item.nome)}" data-cpf="${escapeHtml(item.cpf)}" data-celular="${escapeHtml(item.celular)}" data-cidade="${escapeHtml(item.cidade)}" data-data="${item.dataAtendimento || ''}">📋 Carregar</button>
+                        <button class="view-item" data-id="${item.id}">👁️ Visualizar</button>
+                        <button class="resend-item" data-id="${item.id}">🔄 Reenviar</button>
+                        <button class="delete-item" data-id="${item.id}">🗑️ Excluir</button>
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+
+        // Eventos dos botões
+        document.querySelectorAll('.delete-item').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.dataset.id);
+                if (confirm("Excluir este agendamento?")) excluirRegistro(id);
+            });
+        });
+        document.querySelectorAll('.load-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('nome').value = btn.dataset.nome === 'N/A' ? '' : btn.dataset.nome;
+                document.getElementById('cpf').value = (btn.dataset.cpf === 'Não informado') ? '' : btn.dataset.cpf;
+                document.getElementById('celular').value = btn.dataset.celular === '—' ? '' : btn.dataset.celular;
+                document.getElementById('cidade').value = btn.dataset.cidade === 'Não informada' ? '' : btn.dataset.cidade;
+                document.getElementById('dataAtendimento').value = btn.dataset.data;
+                alert("✅ Dados carregados no formulário.");
+            });
+        });
+        // Visualizar em nova aba
+        document.querySelectorAll('.view-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = parseInt(btn.dataset.id);
+                const item = carregarBackup().find(i => i.id === id);
+                if (item) visualizarAgendamento(item);
+            });
+        });
+        // Reenviar WhatsApp
+        document.querySelectorAll('.resend-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = parseInt(btn.dataset.id);
+                const item = carregarBackup().find(i => i.id === id);
+                if (item) reenviarWhatsApp(item);
+            });
+        });
+    }
+
+    function atualizarContador() {
+        const qtd = carregarBackup().length;
+        document.getElementById('backupCounter').innerText = `${qtd} registro${qtd !== 1 ? 's' : ''}`;
+    }
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    // Salvar apenas backup manual
+    function salvarSomenteBackup() {
+        const dados = obterDadosFormulario();
+        if (!dados.nome || dados.nome === 'N/A') { alert("Informe o nome para salvar."); return; }
+        adicionarRegistro(dados);
+        alert("✅ Agendamento salvo no backup local!");
+    }
+
+    // ENVIAR MENSAGEM TEXTO VIA WHATSAPP (a partir do formulário atual)
+    function enviarComprovanteWhatsApp() {
+        if (!validarBasico(true)) return;
+        const dados = obterDadosFormulario();
+        adicionarRegistro(dados);
+        enviarWhatsAppComDados(dados);
+        alert(`📲 Comprovante enviado via mensagem de texto! Salvamos nos backups. Destinatário: ${dados.celular}`);
+    }
+
+    // Função reutilizável para enviar WhatsApp com os dados fornecidos
+    function enviarWhatsAppComDados(dados) {
+        let dataFormatadaMsg = "Não informada";
+        if (dados.dataAtendimento) {
+            const [ano, mes, dia] = dados.dataAtendimento.split('-');
+            dataFormatadaMsg = `${dia}/${mes}/${ano}`;
+        }
+        const mensagem = `*🎣 COMPROVANTE DE AGENDAMENTO - CARTEIRA DE PESCADOR(A)*%0A%0A` +
+                         `*Nome:* ${dados.nome}%0A` +
+                         `*CPF:* ${dados.cpf !== 'Não informado' ? dados.cpf : '—'}%0A` +
+                         `*📞 Celular:* ${dados.celular}%0A` +
+                         `*🏝️ Cidade/Colônia:* ${dados.cidade}%0A` +
+                         `*📅 Data do Atendimento:* ${dataFormatadaMsg}%0A%0A` +
+                         `*✅ Status:* AGENDAMENTO CONFIRMADO para emissão/renovação da carteira.%0A` +
+                         `*🔹 Protocolo:* ${Date.now().toString().slice(-8)}%0A%0A` +
+                         `_Este comprovante é válido para apresentação na Colônia de Pesca._`;
+        
+        let numeroCelular = dados.celular.replace(/\D/g, '');
+        if (numeroCelular.length === 0) {
+            alert("Número de celular inválido. Verifique o campo.");
+            return false;
+        }
+        if (!numeroCelular.startsWith('55') && numeroCelular.length >= 10) {
+            numeroCelular = '55' + numeroCelular;
+        }
+        if (numeroCelular.length < 12) {
+            alert("Número incompleto. Inclua DDD (ex: 11988887777)");
+            return false;
+        }
+        const whatsUrl = `https://wa.me/${numeroCelular}?text=${mensagem}`;
+        window.open(whatsUrl, '_blank');
+        return true;
+    }
+
+    // Reenviar a partir de um registro do backup
+    function reenviarWhatsApp(item) {
+        if (!item.celular || item.celular === '—') {
+            alert("Este registro não possui número de WhatsApp válido.");
+            return;
+        }
+        // Utiliza os dados do item para enviar
+        const dados = {
+            nome: item.nome,
+            cpf: item.cpf,
+            celular: item.celular,
+            cidade: item.cidade,
+            dataAtendimento: item.dataAtendimento
+        };
+        enviarWhatsAppComDados(dados);
+        alert(`📲 Reenvio para ${item.celular} realizado!`);
+    }
+
+    // VISUALIZAR AGENDAMENTO EM NOVA ABA (layout profissional com logo atual)
+    function visualizarAgendamento(item) {
+        // Obter logomarca atual (se houver)
+        let logoSrc = '';
+        const previewImg = document.getElementById('logoPreview');
+        if (previewImg && previewImg.src && previewImg.style.display !== 'none' && previewImg.src.startsWith('data:image')) {
+            logoSrc = previewImg.src;
+        }
+        const dataFormatada = item.dataAtendimento ? formatarDataBR(item.dataAtendimento) : 'Não informada';
+        const protocolo = item.id ? item.id.toString().slice(-8) : Date.now().toString().slice(-8);
+        
+        const conteudoHtml = `
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Visualizar Agendamento - ${escapeHtml(item.nome)}</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: #eef5e8;
+            margin: 0;
+            padding: 30px 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .comprovante-card {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            padding: 32px 28px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.1);
+            border: 1px solid #d4e2ca;
+        }
+        .logo-area {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .logo-img {
+            max-width: 130px;
+            max-height: 100px;
+            object-fit: contain;
+            border-radius: 16px;
+        }
+        h1 {
+            color: #1f5e3a;
+            font-size: 1.8rem;
+            text-align: center;
+            margin: 10px 0 5px;
+        }
+        .subtitulo {
+            text-align: center;
+            color: #4b6b3e;
+            margin-bottom: 25px;
+            border-bottom: 2px dashed #cfe3c4;
+            padding-bottom: 12px;
+        }
+        .info-row {
+            display: flex;
+            margin-bottom: 14px;
+            border-bottom: 1px solid #e6efdf;
+            padding: 8px 0;
+        }
+        .info-label {
+            font-weight: 700;
+            width: 150px;
+            color: #2c5e3c;
+        }
+        .info-value {
+            flex: 1;
+            color: #1e2e1c;
+        }
+        .status {
+            background: #d9f0e2;
+            text-align: center;
+            padding: 14px;
+            border-radius: 60px;
+            font-weight: bold;
+            color: #1f5e3a;
+            margin: 25px 0;
+            font-size: 1.1rem;
+        }
+        .footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #6b8c64;
+            border-top: 1px solid #d4e2ca;
+            padding-top: 16px;
+            margin-top: 20px;
+        }
+        .btn-fechar {
+            background: #2b7a4b;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 10px 20px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+        }
+        .btn-fechar:hover {
+            background: #1f5e3a;
+        }
+    </style>
+</head>
+<body>
+    <div class="comprovante-card">
+        <div class="logo-area">
+            ${logoSrc ? `<img src="${logoSrc}" class="logo-img" alt="Logo da Colônia">` : ''}
+        </div>
+        <h1>🎣 Carteira de Pescador(a) Profissional</h1>
+        <div class="subtitulo">Comprovante de Agendamento - Colônia de Pesca</div>
+        
+        <div class="info-row"><div class="info-label">Nome completo:</div><div class="info-value">${escapeHtml(item.nome)}</div></div>
+        <div class="info-row"><div class="info-label">CPF:</div><div class="info-value">${escapeHtml(item.cpf)}</div></div>
+        <div class="info-row"><div class="info-label">Celular (WhatsApp):</div><div class="info-value">${escapeHtml(item.celular || '—')}</div></div>
+        <div class="info-row"><div class="info-label">Cidade / Domicílio:</div><div class="info-value">${escapeHtml(item.cidade)}</div></div>
+        <div class="info-row"><div class="info-label">Data do Atendimento:</div><div class="info-value">${dataFormatada}</div></div>
+        
+        <div class="status">✅ AGENDAMENTO CONFIRMADO</div>
+        <div class="footer">
+            Documento gerado eletronicamente - Válido para apresentação na Colônia de Pesca.<br>
+            Protocolo: ${protocolo} | Emitido em ${new Date().toLocaleDateString()}
+        </div>
+        <button class="btn-fechar" onclick="window.close()">Fechar janela</button>
+    </div>
+</body>
+</html>`;
+        const novaJanela = window.open();
+        novaJanela.document.write(conteudoHtml);
+        novaJanela.document.close();
+    }
+
+    // IMPRIMIR COMPROVANTE (a partir do formulário atual)
+    function imprimirComprovante() {
+        const nome = document.getElementById('nome').value.trim();
+        const data = document.getElementById('dataAtendimento').value;
+        if (!nome) { alert("Nome é obrigatório para imprimir."); return; }
+        if (!data) { alert("Data do Atendimento é obrigatória para imprimir o comprovante."); return; }
+        const dados = obterDadosFormulario();
+        adicionarRegistro(dados);
+        
+        let logoSrc = '';
+        const previewImg = document.getElementById('logoPreview');
+        if (previewImg && previewImg.src && previewImg.style.display !== 'none' && previewImg.src.startsWith('data:image')) {
+            logoSrc = previewImg.src;
+        }
+        const dataFormatadaPrint = dados.dataAtendimento ? formatarDataBR(dados.dataAtendimento) : 'Não informada';
+        
+        const win = window.open('', '_blank');
+        win.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>Comprovante Carteira de Pescador(a)</title>
+                <meta charset="UTF-8">
+                <style>
+                    body {
+                        font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif;
+                        margin: 0;
+                        padding: 30px 20px;
+                        background: #f2f7ef;
+                        display: flex;
+                        justify-content: center;
+                    }
+                    .comprovante-card {
+                        max-width: 700px;
+                        margin: 0 auto;
+                        background: white;
+                        border-radius: 32px;
+                        padding: 32px 28px;
+                        box-shadow: 0 12px 28px rgba(0,0,0,0.1);
+                        border: 1px solid #d4e2ca;
+                    }
+                    .logo-area { text-align: center; margin-bottom: 20px; }
+                    .logo-img { max-width: 130px; max-height: 100px; object-fit: contain; border-radius: 16px; }
+                    h1 { color: #1f5e3a; font-size: 1.8rem; text-align: center; margin: 10px 0 5px; }
+                    .subtitulo { text-align: center; color: #4b6b3e; margin-bottom: 25px; border-bottom: 2px dashed #cfe3c4; padding-bottom: 12px; }
+                    .info-row { display: flex; margin-bottom: 14px; border-bottom: 1px solid #e6efdf; padding: 8px 0; }
+                    .info-label { font-weight: 700; width: 150px; color: #2c5e3c; }
+                    .info-value { flex: 1; color: #1e2e1c; }
+                    .status { background: #d9f0e2; text-align: center; padding: 14px; border-radius: 60px; font-weight: bold; color: #1f5e3a; margin: 25px 0; font-size: 1.1rem; }
+                    .footer { text-align: center; font-size: 0.7rem; color: #6b8c64; border-top: 1px solid #d4e2ca; padding-top: 16px; margin-top: 20px; }
+                    @media print {
+                        body { background: white; padding: 0; margin: 0; }
+                        .comprovante-card { box-shadow: none; border: none; padding: 10px; }
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="comprovante-card">
+                    <div class="logo-area">${logoSrc ? `<img src="${logoSrc}" class="logo-img" alt="Logo">` : ''}</div>
+                    <h1>🎣 Carteira de Pescador(a) Profissional</h1>
+                    <div class="subtitulo">Comprovante de Agendamento - Colônia de Pesca</div>
+                    <div class="info-row"><div class="info-label">Nome completo:</div><div class="info-value">${escapeHtml(dados.nome)}</div></div>
+                    <div class="info-row"><div class="info-label">CPF:</div><div class="info-value">${escapeHtml(dados.cpf)}</div></div>
+                    <div class="info-row"><div class="info-label">Celular (WhatsApp):</div><div class="info-value">${escapeHtml(dados.celular)}</div></div>
+                    <div class="info-row"><div class="info-label">Cidade / Domicílio:</div><div class="info-value">${escapeHtml(dados.cidade)}</div></div>
+                    <div class="info-row"><div class="info-label">Data do Atendimento:</div><div class="info-value">${dataFormatadaPrint}</div></div>
+                    <div class="status">✅ AGENDAMENTO CONFIRMADO</div>
+                    <div class="footer">Documento válido para apresentação na Colônia.<br>Protocolo: ${Date.now().toString().slice(-8)}</div>
+                </div>
+                <script>window.onload = () => { window.print(); setTimeout(() => window.close(), 800); };<\/script>
+            </body>
+            </html>
+        `);
+        win.document.close();
+    }
+
+    // Preview da logo
+    function configurarLogo() {
+        const upload = document.getElementById('logoUpload');
+        const preview = document.getElementById('logoPreview');
+        upload.onchange = (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    preview.src = ev.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.style.display = 'none';
+            }
+        };
+    }
+    
+    // Inicialização
+    window.onload = () => {
+        configurarLogo();
+        document.getElementById('btnSalvarBackup').addEventListener('click', salvarSomenteBackup);
+        document.getElementById('btnEnviarWhats').addEventListener('click', enviarComprovanteWhatsApp);
+        document.getElementById('btnImprimir').addEventListener('click', imprimirComprovante);
+        document.getElementById('exportarBackupBtn').addEventListener('click', exportarJSON);
+        document.getElementById('importarBackupBtn').addEventListener('click', importarJSON);
+        document.getElementById('limparBackupBtn').addEventListener('click', limparTudo);
+        renderizarLista();
+        atualizarContador();
+    };
+</script>
+</body>
+</html>
